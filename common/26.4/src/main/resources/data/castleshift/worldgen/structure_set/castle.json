@@ -1,0 +1,16 @@
+{
+  "structures": [
+    {
+      "structure": "castleshift:castle",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "castleshift:configurable_spread",
+    "salt": 194572831,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 10
+    }
+  }
+}

@@ -1,0 +1,146 @@
+plugins {
+    // MC 26.x is not obfuscated: use loom-no-remap (no Mojang mapping remapping needed)
+    id 'dev.architectury.loom-no-remap'
+    id 'com.gradleup.shadow'
+}
+
+architectury {
+    platformSetupLoomIde()
+    fabric()
+}
+
+configurations {
+    common {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+    compileClasspath.extendsFrom common
+    runtimeClasspath.extendsFrom common
+    testCompileClasspath.extendsFrom common
+    testRuntimeClasspath.extendsFrom common
+    developmentFabric.extendsFrom common
+
+    shadowBundle {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+}
+
+def commonModule = ':common-26.4'
+
+repositories {
+    // ModMenu (optional, compile-only integration)
+    maven { url 'https://maven.terraformersmc.com/releases' }
+}
+
+dependencies {
+    // ModMenu: compile-only, so the mod builds and runs fine without it installed.
+    // loom-no-remap: no 'mod' prefix needed.
+    compileOnly "com.terraformersmc:modmenu:${rootProject.modmenu_version}"
+
+    // loom-no-remap: use 'implementation'/'api' instead of 'modImplementation'/'modApi'
+    implementation "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version"
+    api "net.fabricmc.fabric-api:fabric-api:$rootProject.fabric_api_version"
+
+    // For loom-no-remap, use default project configuration (no 'namedElements' needed)
+    common(project(path: commonModule)) { transitive false }
+    shadowBundle project(path: commonModule, configuration: 'transformProductionFabric')
+
+    // night-config: Fabric does not ship it, so bundle it into the mod jar.
+    implementation include("com.electronwill.night-config:core:${rootProject.night_config_version}")
+    implementation include("com.electronwill.night-config:toml:${rootProject.night_config_version}")
+
+    // fabric-loader-junit launches tests through Knot, so mixins are applied. Used to test
+    // ChunkGeneratorMixin, which common-26.4's plain JUnit run cannot see.
+    testImplementation "net.fabricmc:fabric-loader-junit:$rootProject.fabric_loader_version"
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+}
+
+sourceSets {
+    main {
+        java {
+            srcDir '../base-26x/src/main/java'
+            // Optional ModMenu integration (compiled against compileOnly ModMenu).
+            srcDir '../base-modmenu/src/main/java'
+            srcDir 'src/main/java'
+        }
+        resources {
+            srcDir 'src/main/resources'
+            srcDir '../base/src/main/resources'
+        }
+    }
+}
+
+loom {
+    if (project(commonModule).loom.accessWidenerPath != null) {
+        accessWidenerPath = project(commonModule).loom.accessWidenerPath
+    }
+
+    runs {
+        client {
+            client()
+            runDir("run")
+        }
+        server {
+            server()
+            runDir("run")
+        }
+    }
+}
+
+processResources {
+    dependsOn project(commonModule).tasks.named("copySharedData")
+    from(project(commonModule).sourceSets.main.resources)
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    inputs.property 'version', project.version
+
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version
+    }
+}
+
+// In loom-no-remap, the raw jar gets classifier 'raw' and shadowJar is the main output
+jar {
+    archiveClassifier = 'raw'
+}
+
+shadowJar {
+    configurations = [project.configurations.shadowBundle]
+    archiveClassifier = null
+    archiveBaseName = rootProject.archives_name
+    archiveVersion = "${rootProject.mod_version}+${rootProject.ext.minecraft_version}-fabric"
+
+    dependsOn jar
+    mainSpec.sourcePaths.clear()
+    from(zipTree(jar.archiveFile))
+}
+
+assemble.dependsOn shadowJar
+
+java {
+    withSourcesJar()
+}
+
+tasks.named('sourcesJar').configure {
+    archiveBaseName = rootProject.archives_name
+    archiveVersion = "${rootProject.mod_version}+${rootProject.ext.minecraft_version}-fabric"
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+publishing {
+    publications {
+        maven(MavenPublication) {
+            artifactId = "${rootProject.archives_name}-fabric"
+            from components.java
+        }
+    }
+
+    repositories {
+    }
+}
