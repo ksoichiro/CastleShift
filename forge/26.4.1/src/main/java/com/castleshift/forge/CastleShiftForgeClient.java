@@ -10,7 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLPaths;
 
 /**
@@ -23,13 +23,14 @@ public final class CastleShiftForgeClient {
 
     private CastleShiftForgeClient() {}
 
-    public static void init() {
+    public static void init(FMLJavaModLoadingContext context) {
         // EventBus 7 events are typed per-class; both RegisterKeyMappingsEvent and
         // ClientTickEvent.Post expose their own static BUS field to listen on directly.
         RegisterKeyMappingsEvent.BUS.addListener(CastleShiftForgeClient::onRegisterKeyMappings);
         TickEvent.ClientTickEvent.Post.BUS.addListener(CastleShiftForgeClient::onClientTick);
 
-        ModLoadingContext.get().registerExtensionPoint(
+        // Forge 68 removed the static ModLoadingContext.get(), so register on the injected context.
+        context.registerExtensionPoint(
                 ConfigScreenHandler.ConfigScreenFactory.class,
                 () -> new ConfigScreenHandler.ConfigScreenFactory(
                         (client, modListScreen) -> new ConfigScreen(modListScreen, configFile())));

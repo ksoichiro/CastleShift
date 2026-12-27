@@ -26,7 +26,7 @@ configurations {
     }
 }
 
-def commonModule = ':common-26.4'
+def commonModule = ':common-26.4.1'
 
 repositories {
     // ModMenu (optional, compile-only integration)
@@ -51,7 +51,7 @@ dependencies {
     implementation include("com.electronwill.night-config:toml:${rootProject.night_config_version}")
 
     // fabric-loader-junit launches tests through Knot, so mixins are applied. Used to test
-    // ChunkGeneratorMixin, which common-26.4's plain JUnit run cannot see.
+    // ChunkGeneratorMixin, which common-26.4.1's plain JUnit run cannot see.
     testImplementation "net.fabricmc:fabric-loader-junit:$rootProject.fabric_loader_version"
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
