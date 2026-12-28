@@ -5,7 +5,7 @@
 // multi-version-tasks.gradle -- rather than a buildSrc/composite-build module:
 // adding any extra Gradle (sub)project or included build here, regardless of
 // name, broke Architectury Loom's NeoForge 1.21.1 dev-run mod discovery
-// (neoforge.mods.toml's version stopped resolving, see CLAUDE.md). A plain
+// (neoforge.mods.toml's version stopped resolving, see AGENTS.md). A plain
 // applied script carries none of that risk since it doesn't add a project.
 
 buildscript {
