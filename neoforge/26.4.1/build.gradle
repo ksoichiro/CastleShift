@@ -22,9 +22,9 @@ configurations {
     }
 }
 
-def commonModule = ':common-26.4'
+def commonModule = ':common-26.4.1'
 
-// MC 26.4-specific sourceSets: do NOT include base/ because CastleShiftNeoForge
+// MC 26.4.1-specific sourceSets: do NOT include base/ because CastleShiftNeoForge
 // is overridden here to match the MC 26.x API (StructureProcessorType -> MapCodec).
 sourceSets {
     main {

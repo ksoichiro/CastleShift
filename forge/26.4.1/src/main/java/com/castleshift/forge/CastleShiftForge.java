@@ -50,7 +50,7 @@ public class CastleShiftForge {
 
         // Keep client-only classes (Minecraft/Screen/ConfigScreenHandler) off the dedicated server.
         if (FMLEnvironment.dist.isClient()) {
-            CastleShiftForgeClient.init();
+            CastleShiftForgeClient.init(context);
         }
     }
 }

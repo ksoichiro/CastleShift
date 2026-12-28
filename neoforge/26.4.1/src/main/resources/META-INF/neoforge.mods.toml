@@ -1,6 +1,7 @@
 modLoader="javafml"
-loaderVersion="[67,)"
+loaderVersion="[4,)"
 license="LGPL-3.0-only"
+showAsResourcePack=false
 
 [[mods]]
 modId="castleshift"
@@ -12,16 +13,19 @@ A structure mod that adds castles to the world.
 authors="ksoichiro"
 displayURL="https://github.com/ksoichiro/CastleShift"
 
+[[mixins]]
+config="castleshift.mixins.json"
+
 [[dependencies.castleshift]]
-modId="forge"
-mandatory=true
-versionRange="[67,)"
+modId="neoforge"
+type="required"
+versionRange="[26.4.1,)"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.castleshift]]
 modId="minecraft"
-mandatory=true
-versionRange="[26.4]"
+type="required"
+versionRange="[26.4.1]"
 ordering="NONE"
 side="BOTH"
