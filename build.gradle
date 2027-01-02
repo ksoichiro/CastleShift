@@ -87,8 +87,9 @@ subprojects {
     // Propagate version-specific properties to subprojects
     ext.minecraft_version = rootProject.ext.minecraft_version
     ext.pack_format = rootProject.ext.pack_format
-    // MC 26.x only: data pack format, used as max_format so that one pack.mcmeta
-    // covers both the resource pack and the data pack side of the mod
+    // Data pack format (absent for 1.20.1, where it equals pack_format), used as the
+    // upper bound so that one pack.mcmeta covers both the resource pack and the data
+    // pack side of the mod
     if (rootProject.ext.has('pack_format_data')) {
         ext.pack_format_data = rootProject.ext.pack_format_data
     }

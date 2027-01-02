@@ -81,6 +81,14 @@ instead of `neoforge:runClient -Ptarget_mc_version=1.21.1`.
 - ResourceLocation: 1.21 uses `fromNamespaceAndPath()`, 1.20.1 uses constructor
 - Codec: 1.21 uses `MapCodec`, 1.20.1 uses `Codec`
 
+### pack.mcmeta in 1.21.x
+
+One `pack.mcmeta` serves as both resource pack and data pack metadata, so it declares the range from the resource format (`pack_format` in props) to the data format (`pack_format_data`), both taken from `pack_version` in the client jar's `version.json`.
+
+- **1.21.1〜1.21.8**: `pack_format` plus `supported_formats: [resource, data]`. `min_format`/`max_format` are not read.
+- **1.21.9〜1.21.11**: all four fields are needed, with a lower bound of 64 instead of the resource format. The game requires `supported_formats` when the minimum is at or below the last old-style format and rejects it above that, and that limit is 64 for resource packs but 81 for data packs. A minimum of 65 to 81 therefore always fails on one side (logged as `Couldn't load ... pack metadata`, compatibility `UNKNOWN`).
+- `pack_format_data` is a plain integer here, because `supported_formats` takes no minor version. An integer `max_format` covers every minor version.
+
 ### Minecraft 26.x notes (26.1.2, 26.2, 26.3, 26.4.1)
 
 - **Toolchain**: requires JDK 25, Gradle 9, and Architectury Loom 1.17 with the `loom-no-remap` plugin (26.x ships non-obfuscated, so `use_mojang_mappings=false` in props routes to `loom-no-remap`; 1.20.1/1.21.x keep official Mojang mappings). Forge uses ForgeGradle 7 (see Forge Build System).
