@@ -40,12 +40,13 @@ test {
     useJUnitPlatform()
 }
 
-// Expand pack_format variable in pack.mcmeta
+// Expand pack_format variables in pack.mcmeta
 processResources {
     inputs.property 'pack_format', project.ext.pack_format
+    inputs.property 'pack_format_data', project.ext.pack_format_data
 
     filesMatching('pack.mcmeta') {
-        expand 'pack_format': project.ext.pack_format
+        expand 'pack_format': project.ext.pack_format, 'pack_format_data': project.ext.pack_format_data
     }
 }
 
